@@ -654,8 +654,8 @@ function on_shape_drop(info)
 	audio.stop_shake()
 	for _, p in ipairs(info.remaining) do
 		local c = new_cell(p, info.shape.color)
+		-- placed blocks appear at full size, without the demo's pop-in
 		cells[p.x][p.y] = c
-		T.to(c, { scale = 1 }, { d = 0.25, ease = E.back_out, from = { scale = 0.8 } })
 	end
 	local b = info.bounds
 	local center = { x = FULL / 2 + (b.minx + b.maxx) * FULL / 2, y = FULL / 2 + (b.miny + b.maxy) * FULL / 2 }
