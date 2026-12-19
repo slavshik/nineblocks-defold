@@ -1,0 +1,14 @@
+name: "main"
+instances {
+  id: "main"
+  prototype: "/main/main.go"
+}
+instances {
+  id: "sounds"
+  prototype: "/assets/sounds.go"
+}
+embedded_instances {
+  id: "field"
+  data: ""
+}
+scale_along_z: 0
