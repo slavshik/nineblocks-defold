@@ -1,0 +1,80 @@
+[
+ {
+  "index": 0,
+  "name": "pink",
+  "top": "#f555bb",
+  "side": "#d42e98"
+ },
+ {
+  "index": 1,
+  "name": "orange",
+  "top": "#ffa338",
+  "side": "#e47a00"
+ },
+ {
+  "index": 2,
+  "name": "blue",
+  "top": "#1d9ffe",
+  "side": "#0067b2"
+ },
+ {
+  "index": 3,
+  "name": "yellow",
+  "top": "#fde23d",
+  "side": "#c7a400"
+ },
+ {
+  "index": 4,
+  "name": "green",
+  "top": "#00cf48",
+  "side": "#019233"
+ },
+ {
+  "index": 5,
+  "name": "purple",
+  "top": "#a954f3",
+  "side": "#812eca"
+ },
+ {
+  "index": 6,
+  "name": "red",
+  "top": "#db4850",
+  "side": "#c02b33"
+ },
+ {
+  "index": 7,
+  "name": "teal",
+  "top": "#17d5b9",
+  "side": "#00927c"
+ },
+ {
+  "index": 8,
+  "name": "debris",
+  "top": "#9aa0c8",
+  "side": "#6a7099"
+ },
+ {
+  "index": 9,
+  "name": "board_a",
+  "top": "#424c79",
+  "side": "#353d63"
+ },
+ {
+  "index": 10,
+  "name": "board_b",
+  "top": "#32385a",
+  "side": "#282d4a"
+ },
+ {
+  "index": 11,
+  "name": "board_base",
+  "top": "#1e2038",
+  "side": "#1e2038"
+ },
+ {
+  "index": 12,
+  "name": "white",
+  "top": "#ffffff",
+  "side": "#d8dcf0"
+ }
+]

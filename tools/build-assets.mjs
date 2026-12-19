@@ -148,6 +148,9 @@ function buildImages() {
     // Logo for the start screen (7.2em at 26px).
     execFileSync("magick", [join(SRC, "logo.jpg"), "-resize", `${Math.round(187 * R)}x`, "(", "+clone", "-alpha", "extract", "-draw", `fill black polygon 0,0 0,${36 * R} ${36 * R},0 fill white circle ${36 * R},${36 * R} ${36 * R},0`, "(", "+clone", "-flip", ")", "-compose", "Multiply", "-composite", "(", "+clone", "-flop", ")", "-compose", "Multiply", "-composite", ")", "-alpha", "off", "-compose", "CopyOpacity", "-composite", "-strip", join(OUT_IMG, "logo.png")]);
 
+    // Soft blob from the 3D pack: shadows of lifted and flying blocks, drawn flat on the board.
+    writeFileSync(join(OUT_IMG, "shadow_blob.png"), readFileSync(join(SRC, "3d/textures/shadow_blob.png")));
+
     // Atlas
     const names = readdirSync(OUT_IMG).filter(f => f.endsWith(".png")).sort();
     const atlas =
@@ -234,7 +237,27 @@ function buildFonts() {
     console.log("fonts -> assets/fonts");
 }
 
+// 3D pack (source/3d, made with Claude Design): models, textures, the block material and the
+// motion / rigid-body modules, copied to assets/3d. The .model files name their mesh by file.
+function build3d() {
+    const out = join(ROOT, "assets/3d");
+    rmSync(out, {recursive: true, force: true});
+    const copy = (dir, keep) => {
+        mkdirSync(join(out, dir), {recursive: true});
+        for (const f of readdirSync(join(SRC, "3d", dir)).filter(keep)) {
+            let data = readFileSync(join(SRC, "3d", dir, f));
+            if (f.endsWith(".model")) data = data.toString().replace("{{NAME}}", f.replace(/\.model$/, ""));
+            writeFileSync(join(out, dir, f), data);
+        }
+    };
+    copy("models", f => f.endsWith(".glb"));
+    copy("textures", f => f.endsWith(".png"));
+    copy("defold", () => true);
+    console.log("3d -> assets/3d");
+}
+
 const only = process.argv[2];
+if (!only || only === "3d") build3d();
 if (!only || only === "fonts") buildFonts();
 if (!only || only === "images") buildImages();
 if (!only || only === "audio") buildAudio();

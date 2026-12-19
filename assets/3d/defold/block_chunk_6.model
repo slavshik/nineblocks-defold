@@ -1,0 +1,18 @@
+mesh: "/assets/3d/models/block_chunk_6.glb"
+name: "block_chunk_6"
+materials {
+  name: "default"
+  material: "/assets/3d/defold/block.material"
+  textures {
+    sampler: "tex_mask"
+    texture: "/assets/3d/textures/block_mask_ao.png"
+  }
+  textures {
+    sampler: "tex_palette"
+    texture: "/assets/3d/textures/palette.png"
+  }
+  textures {
+    sampler: "tex_matcap"
+    texture: "/assets/3d/textures/matcap.png"
+  }
+}

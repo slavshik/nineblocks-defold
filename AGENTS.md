@@ -23,7 +23,7 @@ The game's spec is the web demo in the sibling repo:
 ./build.sh html5            # release bundle -> dist/html5/NineBlocks
 ./build.sh serve [port]     # serve the html5 bundle (default 8000)
 ./build.sh macos            # universal macOS app -> dist/macos/Nine Blocks.app
-./build.sh run              # debug macOS build for this Mac, launched with its log in the terminal
+./build.sh run [args]       # debug macOS build for this Mac, launched with its log in the terminal
 ./build.sh ios [release]    # signed iOS app -> dist/ios, installed and launched on a connected iPhone
                             # (needs a *.mobileprovision in the root, git-ignored)
 ./build.sh clean
@@ -34,14 +34,18 @@ After any change, run `./build.sh build` and fix every error before calling the 
 ## Layout
 
 ```
-game.project          project settings (560x1000 logical, high_dpi, fixed-fit projection)
+game.project          project settings (560x1000 logical, high_dpi, custom render)
 main/                 bootstrap collection, scripts, game objects
   board.lua           rules: field, shapes, drops, bombs (pure Lua)
   tween.lua           property tweens on plain tables (pure Lua)
-  render2d.lua        immediate-mode drawing over pooled sprites/labels; board sprites are
-                      children of the "field" game object, so bump/tilt/fade is one transform
-  game.script         game flow, view state, input, drawing (port of demo/game.js)
-  proto/              pooled prototypes: sprite, slice-9 panel, labels (centre / left)
+  view3d.lua          3D camera and the stage <-> board-space mapping
+  render2d.lua        immediate-mode drawing over pooled sprites/labels (2D stage), plus
+                      board_sprite(): flat images lying on the 3D board
+  board3d.lua         immediate-mode drawing of pooled 3D models (blocks, shards), static slots
+  game.script         game flow, view state, input, drawing (port of demo/game.js);
+                      --config=nineblocks.demo=1 plays a scripted debug sequence, saving nothing
+  render/             render script: 3D board pass, then the 2D stage on top
+  proto/              pooled prototypes: sprites, slice-9 panel, labels, models
   text.font           Nunito Black, distance field
 input/                input bindings (MOUSE_BUTTON_1 -> "touch", which covers touch too)
 assets/               GENERATED: do not edit by hand
@@ -49,8 +53,11 @@ assets/               GENERATED: do not edit by hand
   game.atlas          lists every PNG in images/
   sounds/, music/     audio files (Ogg Vorbis)
   fonts/              fonts copied from source/fonts
+  3d/                 3D pack from source/3d: models (.glb), textures, block material,
+                      motion.lua (all 3D motion constants), fly.lua (rigid bodies)
   sounds.go           one sound component per file: sound.play("/sounds#<name>")
-source/               original art (SVG, JPG), audio (MP3) and fonts (Nunito, OFL)
+source/               original art (SVG, JPG), audio (MP3), fonts (Nunito, OFL) and
+                      the 3D pack (source/3d, made with Claude Design; see its README)
 tools/build-assets.mjs   source/ -> assets/ (resvg for SVG, ffmpeg/oggenc for audio)
 .tools/, build/, dist/, .internal/   git-ignored build output
 ```
@@ -59,6 +66,7 @@ tools/build-assets.mjs   source/ -> assets/ (resvg for SVG, ffmpeg/oggenc for au
 
 - **Coordinates:** the demo is y-down from the top-left of a 560×1000 stage, and Defold is y-up. Convert with `y_defold = 1000 - y_demo`. Keep the demo's constants (`SIZE = 54`, `SPACE = 1`, `FY = 205`, …) so values can be checked against `game.js`.
 - **Textures are 2x:** sprites from the atlas are drawn at scale `0.5`.
+- **3D board:** everything on the board is 3D in board space (x = col - 4, z = row - 4, y up, one unit = one 55 px cell). The camera looks straight down and is fitted so the board lies exactly where the 2D layout has it, so input and game logic stay in stage pixels: convert with `view3d.lua`. Things on the board (models, board sprites) are children of the `field` game object, so its shake and tilt carry them. Tune 3D motion in `source/3d/defold/motion.lua`, not in the game script.
 - **Assets:**
   - To add or change an image or sound, edit `tools/build-assets.mjs` and rerun `./build.sh assets`. Never hand-edit `assets/`.
   - Generated assets are committed, so the editor works without node.
@@ -93,5 +101,6 @@ tools/build-assets.mjs   source/ -> assets/ (resvg for SVG, ffmpeg/oggenc for au
 ## Known issues
 
 - **Audio:** encoded with ffmpeg's built-in Vorbis encoder (stereo only, middling quality) unless `oggenc` (Homebrew `vorbis-tools`) is installed, which the asset tool then prefers.
-- **Drag shadow:** drawn per block, so it is a little darker where blocks meet (the demo blurs the union).
+- **3D draw calls:** each model has its own `params` constant, so models don't batch (about 230 draw calls with a full board). Fine on current phones; switch to instancing attributes if needed.
+- **Impact sounds:** `fly.lua` reports bounces with their impulse, but there is no plastic-click sound to play yet.
 - **HTML5:** the page around the canvas is white. Give it the game's colour (`#1e2038`) with a custom template or CSS.

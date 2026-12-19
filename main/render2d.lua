@@ -5,10 +5,10 @@
 -- Coordinates are the demo's: y-down from the top-left of the 560x1000 stage, and rotations
 -- are clockwise in radians.
 --
--- Layers: "stage" objects sit in the collection root. "field" objects are children of the
--- field game object (the scene-graph idea from blocks-defold), so moving, turning or fading
--- the board is one transform: see set_field(). Field coordinates are relative to the board's
--- top-left corner.
+-- Stage sprites and labels sit in the collection root and are drawn by the 2D pass.
+-- board_sprite() draws flat images lying on the 3D board (contour, bonus icons, shadows): they
+-- are children of the board game object (the scene-graph idea from blocks-defold), so the
+-- board's shake and tilt carry them, and the render script draws them through the 3D camera.
 
 local M = {}
 
@@ -20,7 +20,7 @@ local PX = {
 	badge = 60, bin = { 158, 184 }, bin_cap = { 181, 39 }, bomb = 270, btn_bg = 168, btn_bg_selected = 168,
 	button = { 128, 112 }, cell_debris = 108, circle = 92, cup_gold = 88, field_block = 80, field_bomb = 80,
 	field_replace = 80, logo = 374, powerup_ico_block = 176, powerup_ico_bomb = 176, powerup_ico_replace = 176,
-	shadow = 156, slot = 108, sound_off = 52, sound_on = 52, white = 8,
+	shadow = 156, shadow_blob = 128, slot = 108, sound_off = 52, sound_on = 52, white = 8,
 }
 for i = 0, 7 do
 	PX["cell_" .. i] = 108
@@ -32,30 +32,20 @@ end
 local FONT_SIZE = 48 -- size in text.font
 
 local pools = {}
-local field_id
-local field_pivot = { x = 0, y = 0 }
 local z
 
 local function new_pool(factory_url, parent)
 	return { factory = factory_url, parent = parent, items = {}, used = 0 }
 end
 
---- factories: { sprite =, panel =, text_c =, text_l = } factory urls; field: id of the board's game object.
-function M.init(factories, field)
-	field_id = field
+--- factories: { sprite =, board_sprite =, panel =, text_c =, text_l = } factory urls;
+--- board: id of the board's game object.
+function M.init(factories, board)
 	pools.sprite = new_pool(factories.sprite)
-	pools.field = new_pool(factories.sprite, field)
+	pools.board = new_pool(factories.board_sprite, board)
 	pools.panel = new_pool(factories.panel)
 	pools.text_c = new_pool(factories.text_c)
 	pools.text_l = new_pool(factories.text_l)
-end
-
---- Places the board: its top-left at (x, y) on stage before rotation, turned by `rot` about
---- the pivot (px, py) in board coordinates.
-function M.set_field(x, y, px, py, rot)
-	field_pivot.x, field_pivot.y = px, py
-	go.set_position(vmath.vector3(x + px, H - (y + py), 0), field_id)
-	go.set_rotation(vmath.quat_rotation_z(-rot), field_id)
 end
 
 local function acquire(pool, component)
@@ -104,15 +94,9 @@ end
 
 local WHITE = vmath.vector4(1, 1, 1, 1)
 
-local function place(e, layer, x, y, rot)
+local function place(e, x, y, rot)
 	z = z + DZ
-	local pos
-	if layer == "field" then
-		pos = vmath.vector3(x - field_pivot.x, field_pivot.y - y, z)
-	else
-		pos = vmath.vector3(x, H - y, z)
-	end
-	go.set_position(pos, e.id)
+	go.set_position(vmath.vector3(x, H - y, z), e.id)
 	if e.rot ~= rot then
 		e.rot = rot
 		go.set_rotation(vmath.quat_rotation_z(-rot), e.id)
@@ -120,7 +104,7 @@ local function place(e, layer, x, y, rot)
 end
 
 --- Draws an atlas image centred on (x, y).
---- o: w, h (logical size, default the image's), rot, alpha, tint (vector4, alpha ignored), layer.
+--- o: w, h (logical size, default the image's), rot, alpha, tint (vector4, alpha ignored).
 function M.sprite(anim, x, y, o)
 	o = o or {}
 	local alpha = o.alpha or 1
@@ -133,13 +117,43 @@ function M.sprite(anim, x, y, o)
 	if sx <= 1e-4 or sy <= 1e-4 then
 		return
 	end
-	local layer = o.layer or "stage"
-	local e = acquire(layer == "field" and pools.field or pools.sprite, "sprite")
+	local e = acquire(pools.sprite, "sprite")
 	if e.anim ~= anim then
 		e.anim = anim
 		sprite.play_flipbook(e.url, anim)
 	end
-	place(e, layer, x, y, o.rot or 0)
+	place(e, x, y, o.rot or 0)
+	go.set_scale(vmath.vector3(sx, sy, 1), e.id)
+	local t = o.tint or WHITE
+	go.set(e.url, "tint", vmath.vector4(t.x, t.y, t.z, alpha))
+end
+
+local FLAT = vmath.quat_rotation_x(-math.pi / 2) -- sprite plane onto the board, facing up
+
+--- Draws an atlas image lying flat on the board, centred on (x, z) in board space (units).
+--- o: w, h (size in units), y (height above the board plane), rot (clockwise on screen),
+--- alpha, tint.
+function M.board_sprite(anim, x, z, o)
+	local alpha = o.alpha or 1
+	if alpha <= 0.003 then
+		return
+	end
+	local pw, ph = size_of(anim)
+	local sx, sy = o.w / pw, o.h / ph
+	if sx <= 1e-6 or sy <= 1e-6 then
+		return
+	end
+	local e = acquire(pools.board, "sprite")
+	if e.anim ~= anim then
+		e.anim = anim
+		sprite.play_flipbook(e.url, anim)
+	end
+	go.set_position(vmath.vector3(x, o.y or 0.013, z), e.id)
+	local rot = o.rot or 0
+	if e.rot ~= rot then
+		e.rot = rot
+		go.set_rotation(FLAT * vmath.quat_rotation_z(-rot), e.id)
+	end
 	go.set_scale(vmath.vector3(sx, sy, 1), e.id)
 	local t = o.tint or WHITE
 	go.set(e.url, "tint", vmath.vector4(t.x, t.y, t.z, alpha))
@@ -161,7 +175,7 @@ function M.panel(anim, x, y, w, h, o)
 	if s <= 1e-4 then
 		return
 	end
-	place(e, "stage", x, y, 0)
+	place(e, x, y, 0)
 	go.set_scale(vmath.vector3(0.5 * s, 0.5 * s, 1), e.id)
 	go.set(e.url, "size", vmath.vector3(w * 2, h * 2, 0))
 	go.set(e.url, "tint", vmath.vector4(1, 1, 1, alpha))
@@ -181,7 +195,7 @@ function M.text(str, x, y, o)
 		e.text = str
 		go.set(e.url, "text", str)
 	end
-	place(e, "stage", x, y, 0)
+	place(e, x, y, 0)
 	go.set_scale(vmath.vector3(s, s, 1), e.id)
 	local c = o.color or WHITE
 	go.set(e.url, "color", vmath.vector4(c.x, c.y, c.z, alpha))

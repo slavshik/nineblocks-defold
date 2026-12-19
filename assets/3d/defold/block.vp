@@ -1,0 +1,23 @@
+#version 140
+
+// Nine Blocks — block / slot / chunk vertex program (Defold 1.14, local vertex space)
+in highp vec4 position;
+in mediump vec2 texcoord0;
+in mediump vec3 normal;
+
+out mediump vec2 var_uv;
+out mediump vec3 var_normal_vs;
+
+uniform vs_uniforms
+{
+    highp mat4 mtx_worldview;
+    highp mat4 mtx_proj;
+    highp mat4 mtx_normal;
+};
+
+void main()
+{
+    var_uv = texcoord0;
+    var_normal_vs = normalize((mtx_normal * vec4(normal, 0.0)).xyz);
+    gl_Position = mtx_proj * mtx_worldview * vec4(position.xyz, 1.0);
+}

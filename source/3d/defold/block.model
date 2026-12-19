@@ -1,0 +1,18 @@
+mesh: "/assets/3d/models/block.glb"
+name: "{{NAME}}"
+materials {
+  name: "default"
+  material: "/assets/3d/defold/block.material"
+  textures {
+    sampler: "tex_mask"
+    texture: "/assets/3d/textures/block_mask_ao.png"
+  }
+  textures {
+    sampler: "tex_palette"
+    texture: "/assets/3d/textures/palette.png"
+  }
+  textures {
+    sampler: "tex_matcap"
+    texture: "/assets/3d/textures/matcap.png"
+  }
+}

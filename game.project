@@ -6,7 +6,7 @@ compress_archive = 1
 
 [bootstrap]
 main_collection = /main/main.collectionc
-render = /builtins/render/default.renderc
+render = /main/render/game.renderc
 
 [display]
 width = 560
@@ -65,3 +65,6 @@ max_count = 4096
 
 [collection]
 max_instances = 4096
+
+[model]
+max_count = 1024

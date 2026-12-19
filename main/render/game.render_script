@@ -1,0 +1,73 @@
+-- Nine Blocks render script: the 3D board first, then the 2D stage on top.
+--
+--   1. models (blocks, slots, board): perspective camera with oblique shear, depth on,
+--      premultiplied alpha (block.fp)
+--   2. board sprites (contour, bonus icons, shadows): same camera, depth test without writes
+--   3. 2D sprites (HUD, bin, popups, overlays) and labels: fixed-fit orthographic stage
+
+local V = require("main.view3d")
+
+local IDENTITY = vmath.matrix4()
+
+function init(self)
+	self.model_pred = render.predicate({ "model" })
+	self.board_pred = render.predicate({ "board_sprite" })
+	self.tile_pred = render.predicate({ "tile" })
+	self.gui_pred = render.predicate({ "gui" })
+	self.text_pred = render.predicate({ "text" })
+	local color = vmath.vector4(
+		sys.get_config_number("render.clear_color_red", 0),
+		sys.get_config_number("render.clear_color_green", 0),
+		sys.get_config_number("render.clear_color_blue", 0),
+		sys.get_config_number("render.clear_color_alpha", 1))
+	self.clear = {
+		[graphics.BUFFER_TYPE_COLOR0_BIT] = color,
+		[graphics.BUFFER_TYPE_DEPTH_BIT] = 1,
+		[graphics.BUFFER_TYPE_STENCIL_BIT] = 0,
+	}
+end
+
+function update(self)
+	local w, h = render.get_window_width(), render.get_window_height()
+	if w <= 0 or h <= 0 then
+		return
+	end
+	render.set_viewport(0, 0, w, h)
+	render.set_depth_mask(true)
+	render.set_stencil_mask(0xff)
+	render.clear(self.clear)
+
+	-- 3D board
+	local view, proj = V.view(), V.projection(w, h)
+	render.set_view(view)
+	render.set_projection(proj)
+	render.enable_state(graphics.STATE_DEPTH_TEST)
+	render.enable_state(graphics.STATE_BLEND)
+	render.set_blend_func(graphics.BLEND_FACTOR_ONE, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
+	render.enable_state(graphics.STATE_CULL_FACE)
+	render.set_cull_face(graphics.FACE_TYPE_BACK)
+	render.draw(self.model_pred)
+	render.disable_state(graphics.STATE_CULL_FACE)
+
+	render.set_depth_mask(false)
+	render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
+	render.draw(self.board_pred)
+	render.disable_state(graphics.STATE_DEPTH_TEST)
+
+	-- 2D stage
+	render.set_view(IDENTITY)
+	render.set_projection(V.stage_projection(w, h))
+	render.draw(self.tile_pred)
+	render.draw_debug3d()
+
+	render.set_view(IDENTITY)
+	render.set_projection(vmath.matrix4_orthographic(0, w, 0, h, -1, 1))
+	render.enable_state(graphics.STATE_STENCIL_TEST)
+	render.draw(self.gui_pred)
+	render.disable_state(graphics.STATE_STENCIL_TEST)
+
+	render.set_view(IDENTITY)
+	render.set_projection(V.stage_projection(w, h))
+	render.draw(self.text_pred)
+	render.disable_state(graphics.STATE_BLEND)
+end

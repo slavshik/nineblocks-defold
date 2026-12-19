@@ -20,6 +20,12 @@ M.ease = {
 	sine_out = function(t) return math.sin(t * math.pi / 2) end,
 	back_out = back_out,
 	back_in = function(t) return 2.70158 * t * t * t - 1.70158 * t * t end,
+	in_out_cubic = function(t)
+		if t < 0.5 then
+			return 4 * t * t * t
+		end
+		return 1 - (-2 * t + 2) ^ 3 / 2
+	end,
 	elastic_out = function(p)
 		p = p or 0.3
 		return function(t)

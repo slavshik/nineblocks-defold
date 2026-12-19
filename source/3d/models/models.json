@@ -1,0 +1,79 @@
+{
+ "block": 448,
+ "slot": 200,
+ "board_base": 160,
+ "chunks": [
+  {
+   "file": "block_chunk_0.glb",
+   "offset": [
+    0.1883,
+    0.059,
+    0.161
+   ],
+   "tris": 340
+  },
+  {
+   "file": "block_chunk_1.glb",
+   "offset": [
+    -0.0829,
+    0.071,
+    -0.007
+   ],
+   "tris": 242
+  },
+  {
+   "file": "block_chunk_2.glb",
+   "offset": [
+    0.2665,
+    0.0128,
+    -0.2119
+   ],
+   "tris": 294
+  },
+  {
+   "file": "block_chunk_3.glb",
+   "offset": [
+    -0.1589,
+    0.0522,
+    -0.2641
+   ],
+   "tris": 276
+  },
+  {
+   "file": "block_chunk_4.glb",
+   "offset": [
+    0.1487,
+    -0.0199,
+    0.2364
+   ],
+   "tris": 264
+  },
+  {
+   "file": "block_chunk_5.glb",
+   "offset": [
+    -0.1679,
+    0.0112,
+    0.1248
+   ],
+   "tris": 378
+  },
+  {
+   "file": "block_chunk_6.glb",
+   "offset": [
+    0.2168,
+    -0.1098,
+    -0.0865
+   ],
+   "tris": 104
+  },
+  {
+   "file": "block_chunk_7.glb",
+   "offset": [
+    -0.1757,
+    -0.0403,
+    -0.1974
+   ],
+   "tris": 242
+  }
+ ]
+}

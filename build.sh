@@ -72,7 +72,7 @@ case "$cmd" in
 	macos) bundle x86_64-macos "arm64-macos,x86_64-macos" dist/macos "${1:-release}" ;;
 	run)
 		bundle x86_64-macos "$(host_arch)" dist/macos-debug debug
-		exec "dist/macos-debug/$TITLE.app/Contents/MacOS/$NAME"
+		exec "dist/macos-debug/$TITLE.app/Contents/MacOS/$NAME" "$@"
 		;;
 	ios)
 		profile="${IOS_PROFILE:-$(ls "$ROOT"/*.mobileprovision 2>/dev/null | head -1)}"
