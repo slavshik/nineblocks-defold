@@ -35,19 +35,20 @@ M.physics = {
 }
 
 -- Cleared blocks burst out, then fall down the SCREEN (+z) and off it, like the 2D original.
+-- Played at double speed: velocities and spin x2, gravity x4, times /2 (same paths, half the time).
 M.clear = {
 	stagger_per_cell = 0.028,       -- from line centre outward
 	flash_time = 0.05,              -- params.z 0.85 -> 0, then launch
-	gravity = vmath.vector3(0, -8, 30), -- per body: mostly toward the screen bottom, a little toward the board
-	v_out = { 3, 5.5 },             -- away from line centre
-	v_up = { 3, 5 },                -- toward camera
-	v_hop = 4,                      -- first up the screen (-z), x0.5..1.5, then gravity takes over
-	spin = { 6, 12 },               -- rad/s around (up x travel dir) + noise -> rolls the way it flies
-	life = 1.6,                     -- off the bottom of the screen after ~1 s; fades in the last 0.3 s
+	gravity = vmath.vector3(0, -32, 120), -- per body: mostly toward the screen bottom, a little toward the board
+	v_out = { 6, 11 },              -- away from line centre
+	v_up = { 6, 10 },               -- toward camera
+	v_hop = 8,                      -- first up the screen (-z), x0.5..1.5, then gravity takes over
+	spin = { 12, 24 },              -- rad/s around (up x travel dir) + noise -> rolls the way it flies
+	life = 0.8,                     -- off the bottom of the screen after ~0.5 s; fades in the last 0.3 s
 }
 
-M.shatter = { at = 0.08, radial_speed = 3.5, spin = { 10, 22 }, life = 1.3 }  -- chunk v = parent v + w x offset + radial
-M.bomb = { power = 11, spin = { 8, 16 } }  -- v = dir_from(centre, y-0.6) * power / (0.6 + 0.6 * dist), shatter after 0.05 s
+M.shatter = { at = 0.04, radial_speed = 7, spin = { 20, 44 }, life = 0.65 }  -- chunk v = parent v + w x offset + radial
+M.bomb = { power = 22, spin = { 16, 32 } }  -- v = dir_from(centre, y-0.6) * power / (0.6 + 0.6 * dist), shatter after 0.05 s
 
 -- field reactions (board game object only; camera never moves)
 M.shake = { clear = 0.8, bomb = 2.2, freq = 26, damping = 7 }  -- deg; angle = a * e^(-damping t) * sin(freq t), random horizontal axis; + small y dip
