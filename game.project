@@ -1,0 +1,67 @@
+[project]
+title = Nine Blocks
+version = 1.0.0
+write_log = 0
+compress_archive = 1
+
+[bootstrap]
+main_collection = /main/main.collectionc
+render = /builtins/render/default.renderc
+
+[display]
+width = 560
+height = 1000
+high_dpi = 1
+vsync = 1
+update_frequency = 0
+
+[render]
+clear_color_red = 0.1176
+clear_color_green = 0.1255
+clear_color_blue = 0.2196
+clear_color_alpha = 1
+
+[input]
+game_binding = /input/game.input_bindingc
+use_accelerometer = 0
+
+[graphics]
+default_texture_min_filter = linear
+default_texture_mag_filter = linear
+
+[physics]
+type = 2D
+max_collision_object_count = 0
+
+[sprite]
+max_count = 2048
+
+[sound]
+gain = 1.0
+max_sound_instances = 32
+
+[script]
+shared_state = 1
+
+[html5]
+scale_mode = fit
+show_fullscreen_button = 0
+show_made_with_defold = 0
+
+[ios]
+bundle_identifier = com.dieselpuppet.nineblocks
+
+[android]
+package = com.dieselpuppet.nineblocks
+
+[osx]
+bundle_identifier = com.dieselpuppet.nineblocks
+
+[label]
+max_count = 256
+
+[factory]
+max_count = 4096
+
+[collection]
+max_instances = 4096

@@ -1,0 +1,71 @@
+# Nine Blocks (Defold)
+
+A port of Nine Blocks, a 9×9 block puzzle, to the Defold engine. Drag shapes onto the board and clear rows, columns and 3×3 squares.
+
+## Reference
+
+The game's spec is the web demo in the sibling repo:
+
+- `../nineblocks/demo/game.js`: rules, layout constants, animations, sound cues. Port behaviour from here.
+- `../nineblocks/src/coregame/`: the original TypeScript source (models in `model/`, visuals in `view/`). Use it when the demo leaves something out.
+
+## Toolchain
+
+- Defold **1.14.2** (engine sha `6e41e89fcfe6b560631b4387edbe3740c398f73c`), pinned in `build.sh`. Keep it in step with the installed editor.
+- `bob.jar` is downloaded to `.tools/` (git-ignored) and runs on the JDK bundled with `/Applications/Defold.app`. Set `JAVA=` to override.
+- Asset tools need node, ffmpeg and ImageMagick (`magick`).
+
+## Commands
+
+```sh
+./build.sh build            # compile only: the quickest check after changing code
+./build.sh assets           # regenerate assets/ from source/ (images | audio to limit)
+./build.sh html5            # release bundle -> dist/html5/NineBlocks
+./build.sh serve [port]     # serve the html5 bundle (default 8000)
+./build.sh macos            # universal macOS app -> dist/macos/Nine Blocks.app
+./build.sh run              # debug macOS build for this Mac, launched with its log in the terminal
+./build.sh clean
+```
+
+After any change, run `./build.sh build` and fix every error before calling the work done. For changes you can see, bundle html5 and check it in a browser.
+
+## Layout
+
+```
+game.project          project settings (560x1000 logical, high_dpi, fixed-fit projection)
+main/                 bootstrap collection, scripts, game objects
+  board.lua           rules: field, shapes, drops, bombs (pure Lua)
+  tween.lua           property tweens on plain tables (pure Lua)
+  render2d.lua        immediate-mode drawing over pooled sprites/labels; board sprites are
+                      children of the "field" game object, so bump/tilt/fade is one transform
+  game.script         game flow, view state, input, drawing (port of demo/game.js)
+  proto/              pooled prototypes: sprite, slice-9 panel, labels (centre / left)
+  text.font           Nunito Black, distance field
+input/                input bindings (MOUSE_BUTTON_1 -> "touch", which covers touch too)
+assets/               GENERATED: do not edit by hand
+  images/*.png        sprites at 2x
+  game.atlas          lists every PNG in images/
+  sounds/, music/     audio files (Ogg Vorbis)
+  fonts/              fonts copied from source/fonts
+  sounds.go           one sound component per file: sound.play("/sounds#<name>")
+source/               original art (SVG, JPG), audio (MP3) and fonts (Nunito, OFL)
+tools/build-assets.mjs   source/ -> assets/ (resvg for SVG, ffmpeg/oggenc for audio)
+.tools/, build/, dist/, .internal/   git-ignored build output
+```
+
+## Conventions
+
+- **Coordinates:** the demo is y-down from the top-left of a 560×1000 stage, and Defold is y-up. Convert with `y_defold = 1000 - y_demo`. Keep the demo's constants (`SIZE = 54`, `SPACE = 1`, `FY = 205`, …) so values can be checked against `game.js`.
+- **Textures are 2x:** sprites from the atlas are drawn at scale `0.5`.
+- **Assets:**
+  - To add or change an image or sound, edit `tools/build-assets.mjs` and rerun `./build.sh assets`. Never hand-edit `assets/`.
+  - Generated assets are committed, so the editor works without node.
+  - Colours that are fixed are pre-rendered as separate sprites (one per block colour). Use `tint` only for plain white shapes such as `slot` and `white`.
+- **Lua:** tabs for indentation. Keep game rules (board, shapes, scoring) in pure Lua modules with no engine calls, so they can be tested and reused. Rendering and input go in scripts.
+- **Saved data** (best score, power-ups, mute) goes through `sys.save` / `sys.load`.
+
+## Known issues
+
+- **Audio:** encoded with ffmpeg's built-in Vorbis encoder (stereo only, middling quality) unless `oggenc` (Homebrew `vorbis-tools`) is installed, which the asset tool then prefers.
+- **Drag shadow:** drawn per block, so it is a little darker where blocks meet (the demo blurs the union).
+- **HTML5:** the page around the canvas is white. Give it the game's colour (`#1e2038`) with a custom template or CSS.
