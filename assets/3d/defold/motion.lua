@@ -52,12 +52,16 @@ M.bomb = { power = 15.4, spin = { 11.2, 22.4 } }  -- v = dir_from(centre, y-0.6)
 
 -- field reactions (board game object only; camera never moves)
 M.shake = { clear = 0.8, bomb = 2.2, freq = 26, damping = 7 }  -- deg; angle = a * e^(-damping t) * sin(freq t), random horizontal axis; + small y dip
+-- Game over: the board stays still and keeps its colours; blocks let go row by row (bottom first)
+-- and drop gently down the screen.
 M.game_over = {
-	grey_time = 0.25,               -- params.w 0 -> 1 (debris colour)
-	tilt_deg = 32, tilt_time = 0.55,-- board rotates about X (bottom edge away); > atan(friction) so pieces slide
-	row_stagger = 0.05,             -- bottom row lets go first
-	kick = 1.2,                     -- small upward pop when released
-	hold_before_return = 1.6,       -- then tilt back over 0.6 s
+	row_stagger = 0.06,             -- bottom row lets go first
+	gravity = vmath.vector3(0, -6, 22), -- per body: a soft fall toward the screen bottom
+	v_up = { 0.8, 1.6 },            -- small lift toward the camera when released
+	v_side = 0.4,                   -- sideways drift, +-
+	spin = 1.5,                     -- rad/s, gentle tumble
+	life = 1.6,                     -- fades in the last 0.3 s
+	hold = 1.3,                     -- after the last row lets go, then the game-over screen
 }
 
 M.palette = { pink = 0, orange = 1, blue = 2, yellow = 3, green = 4, purple = 5, red = 6, teal = 7,

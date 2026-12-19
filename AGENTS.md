@@ -66,7 +66,7 @@ tools/build-assets.mjs   source/ -> assets/ (resvg for SVG, ffmpeg/oggenc for au
 
 - **Coordinates:** the demo is y-down from the top-left of a 560×1000 stage, and Defold is y-up. Convert with `y_defold = 1000 - y_demo`. Keep the demo's constants (`SIZE = 54`, `SPACE = 1`, `FY = 205`, …) so values can be checked against `game.js`.
 - **Textures are 2x:** sprites from the atlas are drawn at scale `0.5`.
-- **3D board:** everything on the board is 3D in board space (x = col - 4, z = row - 4, y up, one unit = one 55 px cell). The camera looks straight down and is fitted so the board lies exactly where the 2D layout has it, so input and game logic stay in stage pixels: convert with `view3d.lua`. Things on the board (models, board sprites) are children of the `field` game object, so its shake and tilt carry them. Tune 3D motion in `source/3d/defold/motion.lua`, not in the game script.
+- **3D board:** everything on the board is 3D in board space (x = col - 4, z = row - 4, y up, one unit = one 55 px cell). The camera looks straight down and is fitted so the board lies exactly where the 2D layout has it, so input and game logic stay in stage pixels: convert with `view3d.lua`. Things on the board (models, board sprites) are children of the `field` game object, so its shake carries them. Tune 3D motion in `source/3d/defold/motion.lua`, not in the game script.
 - **Assets:**
   - To add or change an image or sound, edit `tools/build-assets.mjs` and rerun `./build.sh assets`. Never hand-edit `assets/`.
   - Generated assets are committed, so the editor works without node.

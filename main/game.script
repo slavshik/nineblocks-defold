@@ -576,14 +576,12 @@ end
 
 -- ------------------------------------------------------------------ view: 3D board effects
 -- Cleared blocks become rigid bodies (fly.lua) that bounce on the board and tumble off; bombs and
--- combos shatter them into shards; the board shakes on clears and tilts on game over.
+-- combos shatter them into shards; the board shakes on clears. On game over blocks drop off gently.
 -- Values come from assets/3d/defold/motion.lua.
 
 local world -- fly.lua world, made in init()
 local launching = {} -- cleared blocks flashing white before they take off
 local shake = { a = 0, t0 = -10, ax = vmath.vector3(1, 0, 0) }
-local tilt = { deg = 0 }
-local grey = { v = 0 } -- game over: placed blocks fade to the debris colour
 
 -- box of each mesh (half extents and centre, from the .glb bounds) for the rigid bodies
 local BOXES = {
@@ -630,8 +628,7 @@ local function board_transform()
 	local S = motion.shake
 	local el = time - shake.t0
 	local decay = shake.a * math.exp(-S.damping * el)
-	local rot = vmath.quat_axis_angle(vmath.vector3(1, 0, 0), math.rad(tilt.deg))
-		* vmath.quat_axis_angle(shake.ax, math.rad(decay * math.sin(S.freq * el)))
+	local rot = vmath.quat_axis_angle(shake.ax, math.rad(decay * math.sin(S.freq * el)))
 	local y = -0.04 * decay * math.max(0, math.sin(S.freq * el))
 	return vmath.vector3(0, y, fieldT.dy / FULL), rot
 end
@@ -992,9 +989,7 @@ local function new_game()
 	debris, popups = {}, {}
 	contour, bomb_mark = nil, nil
 	world.bodies, launching = {}, {}
-	T.kill(tilt)
-	T.kill(grey)
-	tilt.deg, grey.v, shake.a = 0, 0, 0
+	shake.a = 0
 	shaking_cells = {}
 	assign(G, { over = false, busy = false, score = 0, shown_score = 0, best_beaten = false })
 	assign(G, { matches = 0, in_row = 0, moves = 0, remove_count = 1, shapes = {}, available = {} })
@@ -1041,41 +1036,33 @@ function game_over()
 		T.wait(0.6, function()
 			play("end_game")
 			local GO = motion.game_over
-			T.to(grey, { v = 1 }, { d = GO.grey_time })
-			T.wait(GO.grey_time, function()
-				T.to(tilt, { deg = GO.tilt_deg }, { d = GO.tilt_time, ease = E.in_out_cubic })
-				kick(0.6)
-				-- the bottom rows let go first and everything slides off the tilted board
-				for x = 0, N - 1 do
-					for y = 0, N - 1 do
-						local c = cells[x][y]
-						if c then
-							T.wait((N - 1 - y) * GO.row_stagger, function()
-								if cells[x][y] ~= c then
-									return
-								end
-								cells[x][y], bonuses[x][y] = nil, nil
-								local v = vmath.vector3((rnd() - 0.5) * 0.6, GO.kick * (0.5 + rnd() * 0.5), rnd() * 0.6)
-								local w = vmath.vector3(rnd() * 4 - 2, rnd() * 2 - 1, rnd() * 4 - 2)
-								add_body("block", c.color, vmath.vector3(x - 4, BLOCK_Y, y - 4), nil, v, w, 4, 1)
-							end)
-						end
+			-- the bottom rows let go first; each block drops gently down the screen
+			for x = 0, N - 1 do
+				for y = 0, N - 1 do
+					local c = cells[x][y]
+					if c then
+						T.wait((N - 1 - y) * GO.row_stagger, function()
+							if cells[x][y] ~= c then
+								return
+							end
+							cells[x][y], bonuses[x][y] = nil, nil
+							local v = vmath.vector3((rnd() * 2 - 1) * GO.v_side, rr(GO.v_up), 0)
+							local w = vmath.vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1) * GO.spin
+							add_body("block", c.color, vmath.vector3(x - 4, BLOCK_Y, y - 4), nil, v, w, GO.life, 0, GO.gravity)
+						end)
 					end
 				end
-				T.wait(GO.hold_before_return, function()
-					T.to(tilt, { deg = 0 }, { d = 0.6, ease = E.in_out_cubic })
-				end)
-				T.wait(GO.hold_before_return + 0.6, function()
-					local is_best = G.score > G.best
-					if is_best then
-						G.best = G.score
-						write_save({ best = G.best })
-					end
-					overlay.score = G.score
-					overlay.best = G.best
-					overlay.new_best = is_best and G.score > 0
-					show_overlay("gameover")
-				end)
+			end
+			T.wait((N - 1) * GO.row_stagger + GO.hold, function()
+				local is_best = G.score > G.best
+				if is_best then
+					G.best = G.score
+					write_save({ best = G.best })
+				end
+				overlay.score = G.score
+				overlay.best = G.best
+				overlay.new_best = is_best and G.score > 0
+				show_overlay("gameover")
 			end)
 		end)
 	end)
@@ -1483,7 +1470,7 @@ local function draw_board()
 			local c, b = cells[x][y], bonuses[x][y]
 			if c then
 				local r = c.shaking and c.shake_a * math.sin((time - c.shake_t) * math.pi / 0.1) or c.rot
-				o.scale, o.alpha, o.grey = c.scale, fa, grey.v
+				o.scale, o.alpha, o.grey = c.scale, fa, 0
 				B3.draw("block", palette(c.color), vmath.vector3(x - 4, BLOCK_Y, y - 4), screen_rot(r), o)
 			end
 			if b then
