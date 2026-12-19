@@ -64,6 +64,30 @@ tools/build-assets.mjs   source/ -> assets/ (resvg for SVG, ffmpeg/oggenc for au
 - **Lua:** tabs for indentation. Keep game rules (board, shapes, scoring) in pure Lua modules with no engine calls, so they can be tested and reused. Rendering and input go in scripts.
 - **Saved data** (best score, power-ups, mute) goes through `sys.save` / `sys.load`.
 
+## Commits
+
+- After a task passes its checks (`./build.sh build` at least), commit it
+  locally before the final reply unless the user asks to leave it uncommitted.
+  This is standing authorization; do not ask each time.
+- Review the diff and stage only that task's changes. Preserve unrelated edits
+  and staged work; do not create empty commits or bypass failing hooks.
+- Automatic commits do not authorize pushing or rewriting existing commits.
+- Keep each commit focused on one requested change.
+- Use Conventional Commits with one gitmoji in the subject:
+  `type(scope): <gitmoji> <imperative summary>`. Omit `(scope)` when it adds no
+  useful context. Keep the type first and use an actual emoji, not a shortcode.
+- Types are lowercase: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`,
+  `build`, `ci`, `chore`, `style` or `revert`. Match the gitmoji to the change,
+  for example `feat: ✨ add the bomb power-up` or `fix(audio): 🐛 loop the shake`.
+  Add `!` before `:` for breaking changes.
+- Limit the whole subject to 50 characters, including type, scope and emoji.
+  Start the summary with a lowercase imperative verb and omit the final period.
+- Use a subject only by default. Add a body only for non-obvious rationale or
+  breaking changes: at most three short lines of at most 72 characters.
+- No file lists, test transcripts, implementation walkthroughs or
+  generated-by footers in commit messages.
+- After committing, report the short hash and subject in one sentence.
+
 ## Known issues
 
 - **Audio:** encoded with ffmpeg's built-in Vorbis encoder (stereo only, middling quality) unless `oggenc` (Homebrew `vorbis-tools`) is installed, which the asset tool then prefers.
