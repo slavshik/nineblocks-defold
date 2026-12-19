@@ -35,20 +35,20 @@ M.physics = {
 }
 
 -- Cleared blocks burst out, then fall down the SCREEN (+z) and off it, like the 2D original.
--- Played at double speed: velocities and spin x2, gravity x4, times /2 (same paths, half the time).
+-- Played at 1.4x the base speed: velocities and spin x1.4, gravity x1.96, times /1.4 (same paths).
 M.clear = {
 	stagger_per_cell = 0.028,       -- from line centre outward
 	flash_time = 0.05,              -- params.z 0.85 -> 0, then launch
-	gravity = vmath.vector3(0, -32, 120), -- per body: mostly toward the screen bottom, a little toward the board
-	v_out = { 6, 11 },              -- away from line centre
-	v_up = { 6, 10 },               -- toward camera
-	v_hop = 8,                      -- first up the screen (-z), x0.5..1.5, then gravity takes over
-	spin = { 12, 24 },              -- rad/s around (up x travel dir) + noise -> rolls the way it flies
-	life = 0.8,                     -- off the bottom of the screen after ~0.5 s; fades in the last 0.3 s
+	gravity = vmath.vector3(0, -15.7, 58.8), -- per body: mostly toward the screen bottom, a little toward the board
+	v_out = { 4.2, 7.7 },           -- away from line centre
+	v_up = { 4.2, 7 },              -- toward camera
+	v_hop = 5.6,                    -- first up the screen (-z), x0.5..1.5, then gravity takes over
+	spin = { 8.4, 16.8 },           -- rad/s around (up x travel dir) + noise -> rolls the way it flies
+	life = 1.15,                    -- off the bottom of the screen after ~0.7 s; fades in the last 0.3 s
 }
 
-M.shatter = { at = 0.04, radial_speed = 7, spin = { 20, 44 }, life = 0.65 }  -- chunk v = parent v + w x offset + radial
-M.bomb = { power = 22, spin = { 16, 32 } }  -- v = dir_from(centre, y-0.6) * power / (0.6 + 0.6 * dist), shatter after 0.05 s
+M.shatter = { at = 0.057, radial_speed = 4.9, spin = { 14, 31 }, life = 0.93 }  -- chunk v = parent v + w x offset + radial
+M.bomb = { power = 15.4, spin = { 11.2, 22.4 } }  -- v = dir_from(centre, y-0.6) * power / (0.6 + 0.6 * dist), shatter after 0.05 s
 
 -- field reactions (board game object only; camera never moves)
 M.shake = { clear = 0.8, bomb = 2.2, freq = 26, damping = 7 }  -- deg; angle = a * e^(-damping t) * sin(freq t), random horizontal axis; + small y dip
