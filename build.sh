@@ -7,10 +7,14 @@
 #   ./build.sh html5 [debug]    bundle for the web     -> dist/html5
 #   ./build.sh macos [debug]    bundle a macOS app      -> dist/macos
 #   ./build.sh run              bundle (debug) and launch the macOS app
+#   ./build.sh ios [release]    bundle a signed iOS app (debug) -> dist/ios, install it if a device is connected
 #   ./build.sh serve [port]     serve dist/html5 locally (default 8000)
 #   ./build.sh clean
 #
 # Env: JAVA (default: the JDK bundled with /Applications/Defold.app, else java on PATH)
+#      IOS_PROFILE  .mobileprovision (default: the only one in the project root)
+#      IOS_IDENTITY codesigning identity (default: the first "Apple Development" one)
+#      IOS_DEVICE   device id for install (default: the first connected iPhone)
 set -euo pipefail
 
 DEFOLD_VERSION="1.14.2"
@@ -69,6 +73,24 @@ case "$cmd" in
 	run)
 		bundle x86_64-macos "$(host_arch)" dist/macos-debug debug
 		exec "dist/macos-debug/$TITLE.app/Contents/MacOS/$NAME"
+		;;
+	ios)
+		profile="${IOS_PROFILE:-$(ls "$ROOT"/*.mobileprovision 2>/dev/null | head -1)}"
+		[[ -f "$profile" ]] || { echo "No .mobileprovision: put one in the project root or set IOS_PROFILE" >&2; exit 1; }
+		identity="${IOS_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development[^"]*\)".*/\1/p' | head -1)}"
+		[[ -n "$identity" ]] || { echo "No codesigning identity: set IOS_IDENTITY" >&2; exit 1; }
+		variant="${1:-debug}"
+		rm -rf dist/ios
+		bob --platform arm64-ios --architectures arm64-ios --variant "$variant" \
+			--identity "$identity" --mobileprovisioning "$profile" \
+			--bundle-output dist/ios clean resolve build bundle
+		app=$(ls -d dist/ios/*.app | head -1)
+		echo "Bundled $variant -> $app"
+		device="${IOS_DEVICE:-$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/ && / (connected|available)/ {for (i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-/) {print $i; exit}}')}"
+		if [[ -z "$device" ]]; then echo "No connected iPhone: connect and unlock it, then: xcrun devicectl device install app --device <id> \"$app\""; exit 0; fi
+		xcrun devicectl device install app --device "$device" "$app"
+		bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+		xcrun devicectl device process launch --device "$device" "$bundle_id"
 		;;
 	serve) exec python3 -m http.server -d "dist/html5/$NAME" "${1:-8000}" ;;
 	clean) rm -rf build dist .internal ;;
