@@ -55,13 +55,13 @@ M.shake = { clear = 0.8, bomb = 2.2, freq = 26, damping = 7 }  -- deg; angle = a
 -- Game over: the board stays still and keeps its colours; blocks let go row by row (bottom first)
 -- and drop gently down the screen.
 M.game_over = {
-	row_stagger = 0.06,             -- bottom row lets go first
-	gravity = vmath.vector3(0, -6, 22), -- per body: a soft fall toward the screen bottom
-	v_up = { 0.8, 1.6 },            -- small lift toward the camera when released
-	v_side = 0.4,                   -- sideways drift, +-
-	spin = 1.5,                     -- rad/s, gentle tumble
-	life = 1.6,                     -- fades in the last 0.3 s
-	hold = 1.3,                     -- after the last row lets go, then the game-over screen
+	row_stagger = 0.046,            -- bottom row lets go first
+	gravity = vmath.vector3(0, -10.1, 37.2), -- per body: a soft fall toward the screen bottom
+	v_up = { 1.04, 2.08 },          -- small lift toward the camera when released
+	v_side = 0.52,                  -- sideways drift, +-
+	spin = 1.95,                    -- rad/s, gentle tumble
+	life = 1.25,                    -- fades in the last 0.3 s
+	hold = 1.0,                     -- after the last row lets go, then the game-over screen
 }
 
 M.palette = { pink = 0, orange = 1, blue = 2, yellow = 3, green = 4, purple = 5, red = 6, teal = 7,
