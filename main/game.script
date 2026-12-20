@@ -876,8 +876,12 @@ local function fly_back(v)
 	v.shape.position = { x = 0, y = 0 }
 	v.lean = nil
 	local p = slot_pos(v.shape, v.slot)
+	-- keep the drag height and lift scale, and lower them on the way, so the shape passes over the
+	-- board and shrinks into its slot instead of dropping into the board and sliding through it
+	v.fly_hf = v.state == "drag" and math.min(1, v.lift / touch_lift) or 0
 	T.kill(v)
 	v.state = "fly"
+	T.to(v, { fly_hf = 0 }, { d = 0.3, ease = E.sine_in })
 	T.to(v, { x = p.x, y = p.y, scale = TRAY_SCALE, lift = 0 }, { d = 0.3, ease = E.sine_out, done = function()
 		if v.state == "fly" then
 			v.state = "tray"
@@ -1527,7 +1531,12 @@ local function draw_shape_view(v)
 	local bw, bh = shape_size(bits)
 	local cx, cy = ox + bw * FULL / 2 * s, oy + bh * FULL / 2 * s
 	local D = motion.drag
-	local hf = v.state == "drag" and math.min(1, v.lift / touch_lift) or 0
+	local hf = 0
+	if v.state == "drag" then
+		hf = math.min(1, v.lift / touch_lift)
+	elseif v.state == "fly" then
+		hf = v.fly_hf or 0
+	end
 	local h = D.lift * hf
 	local grow = 1 + (D.lift_scale - 1) * hf
 	local scale = s * v.pop * grow
