@@ -19,6 +19,7 @@ The game's spec is the web demo in the sibling repo:
 
 ```sh
 ./build.sh build            # compile only: the quickest check after changing code
+./build.sh lint             # luacheck main/ (needs Homebrew luacheck); must report 0 warnings
 ./build.sh assets           # regenerate assets/ from source/ (images | audio to limit)
 ./build.sh html5            # release bundle -> dist/html5/NineBlocks
 ./build.sh serve [port]     # serve the html5 bundle (default 8000)
@@ -29,7 +30,7 @@ The game's spec is the web demo in the sibling repo:
 ./build.sh clean
 ```
 
-After any change, run `./build.sh build` and fix every error before calling the work done. For changes you can see, bundle html5 and check it in a browser.
+After any change, run `./build.sh lint` and `./build.sh build` and fix every warning and error before calling the work done. For changes you can see, bundle html5 and check it in a browser.
 
 ## Layout
 
@@ -42,8 +43,25 @@ main/                 bootstrap collection, scripts, game objects
   render2d.lua        immediate-mode drawing over pooled sprites/labels (2D stage), plus
                       board_sprite(): flat images lying on the 3D board
   board3d.lua         immediate-mode drawing of pooled 3D models (blocks, shards), static slots
-  game.script         game flow, view state, input, drawing (port of demo/game.js);
-                      --config=nineblocks.demo=1 plays a scripted debug sequence, saving nothing
+  game.script         engine callbacks only: wires the modules below to init/update/on_input
+  game/               the game, split by concern (port of demo/game.js):
+    util.lua          table and random helpers (pure Lua)
+    layout.lua        stage constants, colours and grid/stage conversions
+    store.lua         saved data (sys.save / sys.load) and the demo flag
+    audio.lua         sounds, music, mute and the looping shake sound
+    state.lua         the shared game and view state (the only stateful module besides audio)
+    highlight.lua     placement contour, shaking blocks, bomb blast square
+    tray.lua          shapes on offer: refill, fly back, break apart
+    bin.lua           the bin
+    overlay.lua       start and game-over screens
+    drag.lua          a shape held under the finger
+    effects2d.lua     score popups, bonus icons, confetti
+    effects3d.lua     rigid-body clears, shatter, board shake, game-over fall
+    flow.lua          game flow: drops, scoring, bonuses, new game, game over
+    powerups.lua      dot, bomb and shuffle
+    input.lua         pointer gestures
+    draw.lua          draws a frame from the state (reads, never writes)
+    demo.lua          --config=nineblocks.demo=1 plays a scripted debug sequence, saving nothing
   render/             render script: 3D board pass, then the 2D stage on top
   proto/              pooled prototypes: sprites, slice-9 panel, labels, models
   text.font           Nunito Black, distance field
@@ -71,8 +89,25 @@ tools/build-assets.mjs   source/ -> assets/ (resvg for SVG, ffmpeg/oggenc for au
   - To add or change an image or sound, edit `tools/build-assets.mjs` and rerun `./build.sh assets`. Never hand-edit `assets/`.
   - Generated assets are committed, so the editor works without node.
   - Colours that are fixed are pre-rendered as separate sprites (one per block colour). Use `tint` only for plain white shapes such as `slot` and `white`.
-- **Lua:** tabs for indentation. Keep game rules (board, shapes, scoring) in pure Lua modules with no engine calls, so they can be tested and reused. Rendering and input go in scripts.
+- **Lua:** see Code rules below.
 - **Saved data** (best score, power-ups, mute) goes through `sys.save` / `sys.load`.
+
+## Code rules
+
+From the Defold manual on Lua modules and common Lua style guides (lua-users, Olivine Labs):
+
+- **Thin scripts.** A `.script` only holds engine callbacks (`init`, `update`, `on_input`, `on_message`) that call into modules. Game code lives in `main/game/*.lua`.
+- **One concern per module**, named after it. Keep a module under about 400 lines and a function under about 60; split before going past.
+- **Module shape:** `local M = {}` … `return M`. Requires at the top, sorted: engine-level modules (`main.*`), then `main.game.*`, then `assets.*`. No globals: luacheck rejects them.
+- **One-way dependencies, no `require` cycles.** Lower layers (util, layout, store, audio, state) never require higher ones (flow, input, draw). If two modules need each other, move the shared part down or pass a callback.
+- **State:** shared mutable state lives in `state.lua` (plus private module state, like audio's). Tables that are never replaced may be cached in locals; fields that get reassigned (`S.drag`, `S.contour`, `S.tray_views`, …) are always read through `S`. Reset per-round state in `state.reset_round` and the module `reset` functions.
+- **Pure rules.** Board, shapes and scoring rules use no engine calls, so they can be tested and reused (`board.lua`, `util.lua`).
+- **Drawing only reads.** `draw.lua` turns state into sprites and models; it never changes game state.
+- **Locals everywhere.** Cache hashes (`local H_TOUCH = hash("touch")`) and hot library functions at module level; avoid allocating tables or hashes per frame in loops where a reused table will do.
+- **Name the numbers.** Magic numbers that are tuning (durations, chances, radii) get an UPPER_CASE local with a comment; layout values keep the demo's names so they can be checked against `game.js`.
+- **Comments:** a header comment saying what the module is for; `---` doc comments on public functions whose purpose isn't obvious from the name.
+- **Format:** tabs, double quotes, lines up to 120 columns, short tables on one line. `./build.sh lint` must report 0 warnings.
+- **Refactors keep behaviour.** Check them with the debug demo (`./build.sh run --config=nineblocks.demo=1`) and, for input paths, by playing the html5 build.
 
 ## Commits
 

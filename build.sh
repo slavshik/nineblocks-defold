@@ -4,6 +4,7 @@
 #   ./build.sh setup            download bob.jar for the pinned Defold version
 #   ./build.sh assets [images|audio]   regenerate PNGs, atlas, sounds from source/
 #   ./build.sh build            compile the project (fast check, no bundle)
+#   ./build.sh lint             luacheck the Lua code (rules in .luacheckrc)
 #   ./build.sh html5 [debug]    bundle for the web     -> dist/html5
 #   ./build.sh macos [debug]    bundle a macOS app      -> dist/macos
 #   ./build.sh run              bundle (debug) and launch the macOS app
@@ -68,6 +69,10 @@ case "$cmd" in
 		node tools/build-assets.mjs "$@"
 		;;
 	build) bob --variant debug resolve build ;;
+	lint)
+		command -v luacheck >/dev/null || { echo "luacheck not found: brew install luacheck" >&2; exit 1; }
+		luacheck main
+		;;
 	html5) bundle wasm-web wasm-web dist/html5 "${1:-release}" ;;
 	macos) bundle x86_64-macos "arm64-macos,x86_64-macos" dist/macos "${1:-release}" ;;
 	run)

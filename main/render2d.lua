@@ -32,7 +32,7 @@ end
 local FONT_SIZE = 48 -- size in text.font
 
 local pools = {}
-local z
+local depth -- z of the next stage element
 
 local function new_pool(factory_url, parent)
 	return { factory = factory_url, parent = parent, items = {}, used = 0 }
@@ -66,7 +66,7 @@ local function acquire(pool, component)
 end
 
 function M.begin()
-	z = Z0
+	depth = Z0
 	for _, pool in pairs(pools) do
 		pool.used = 0
 	end
@@ -95,8 +95,8 @@ end
 local WHITE = vmath.vector4(1, 1, 1, 1)
 
 local function place(e, x, y, rot)
-	z = z + DZ
-	go.set_position(vmath.vector3(x, H - y, z), e.id)
+	depth = depth + DZ
+	go.set_position(vmath.vector3(x, H - y, depth), e.id)
 	if e.rot ~= rot then
 		e.rot = rot
 		go.set_rotation(vmath.quat_rotation_z(-rot), e.id)
