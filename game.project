@@ -12,6 +12,7 @@ render = /main/render/game.renderc
 width = 560
 height = 1000
 high_dpi = 1
+samples = 4
 vsync = 1
 update_frequency = 0
 
