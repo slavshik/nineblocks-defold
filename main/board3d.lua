@@ -21,6 +21,7 @@ local CELL = motion.layout.cell_scale
 local pools = {}
 local board_id
 local statics = {}
+local slots = {} -- [col * 9 + row] -> static entry
 local static_alpha = 1
 
 local function attach(id)
@@ -38,16 +39,28 @@ function M.init(factories, board)
 		attach(id)
 		go.set_position(pos, id)
 		go.set_scale(scale or 1, id)
-		local e = { id = id, url = msg.url(nil, id, "model"), palette = palette }
+		local e = { id = id, url = msg.url(nil, id, "model"), palette = palette, visible = true }
 		go.set(e.url, "params", vmath.vector4(palette, 1, 0, 0))
 		statics[#statics + 1] = e
+		return e
 	end
 	static(factories.board_base, vmath.vector3(0, -0.09, 0), M.PALETTE.base)
 	for row = 0, 8 do
 		for col = 0, 8 do
 			local even = (math.floor(row / 3) + math.floor(col / 3)) % 2 == 0
-			static(factories.slot, vmath.vector3(col - 4, -0.02, row - 4), even and M.PALETTE.board_a or M.PALETTE.board_b, CELL)
+			slots[col * 9 + row] = static(factories.slot, vmath.vector3(col - 4, -0.02, row - 4),
+				even and M.PALETTE.board_a or M.PALETTE.board_b, CELL)
 		end
+	end
+end
+
+--- Hides the slot of a cell while a resting block covers it: the slot's thin south edge
+--- would otherwise peek out under the block's bevel (about a pixel).
+function M.set_slot_covered(col, row, covered)
+	local e = slots[col * 9 + row]
+	if e.visible == covered then
+		e.visible = not covered
+		msg.post(e.id, covered and "disable" or "enable")
 	end
 end
 

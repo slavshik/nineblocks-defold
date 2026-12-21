@@ -14,7 +14,9 @@ M.camera = {
 }
 
 M.layout = { cell_pitch = 1.0, block_footprint = 0.98, block_y = 0.15, slot_y = -0.02, base_y = -0.09, tray_scale = 0.74,
-	cell_scale = 0.98 }             -- blocks and slots drawn at 98%: a slightly wider gap on the same 1.0 pitch
+	cell_scale = 0.98,              -- blocks and slots drawn at 98%: a slightly wider gap on the same 1.0 pitch
+	rest_dz = 0.02 }                -- resting blocks sit this far toward the screen bottom (the bottom
+	                                -- bevel), so the south band ends exactly on the cell's bottom edge
 
 M.drag = {
 	lift = 0.9, lift_time = 0.14,   -- outBack

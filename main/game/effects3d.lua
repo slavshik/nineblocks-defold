@@ -17,6 +17,7 @@ local rnd = math.random
 local M = {}
 
 M.BLOCK_Y = motion.layout.block_y
+M.REST_DZ = motion.layout.rest_dz
 
 --- The fly.lua world; made in init().
 M.world = nil

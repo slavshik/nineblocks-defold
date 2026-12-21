@@ -17,6 +17,7 @@ local W, H, N = layout.W, layout.H, layout.N
 local SIZE, FULL, FX, FY = layout.SIZE, layout.FULL, layout.FX, layout.FY
 local C = layout.C
 local BLOCK_Y = effects3d.BLOCK_Y
+local REST_DZ = effects3d.REST_DZ
 local palette = effects3d.palette
 local ground = effects3d.ground
 
@@ -141,11 +142,14 @@ local function draw_cells(fa)
 	for x = 0, N - 1 do
 		for y = 0, N - 1 do
 			local c, b = S.cells[x][y], S.bonuses[x][y]
+			local covered = false
 			if c then
 				local r = c.shaking and c.shake_a * math.sin((S.time - c.shake_t) * math.pi / 0.1) or c.rot
 				o.scale, o.alpha, o.grey = c.scale, fa, 0
-				B3.draw("block", palette(c.color), vmath.vector3(x - 4, BLOCK_Y, y - 4), screen_rot(r), o)
+				B3.draw("block", palette(c.color), vmath.vector3(x - 4, BLOCK_Y, y - 4 + REST_DZ), screen_rot(r), o)
+				covered = fa >= 1 and c.scale >= 1 and (r or 0) == 0
 			end
+			B3.set_slot_covered(x, y, covered)
 			if b then
 				local s = 40 / FULL * b.scale * (c and c.scale or 1)
 				R.board_sprite(BONUS_ANIM[b.type], x - 4, y - 4, { w = s, h = s, y = BLOCK_Y * 2 + 0.01, alpha = fa })
@@ -158,7 +162,7 @@ local function draw_bodies()
 	local flash_time = motion.clear.flash_time
 	for _, l in ipairs(effects3d.launching) do
 		local flash = l.t > l.delay and 0.85 * (1 - (l.t - l.delay) / flash_time) or 0
-		B3.draw("block", palette(l.color), vmath.vector3(l.x, BLOCK_Y, l.z), nil, { flash = flash })
+		B3.draw("block", palette(l.color), vmath.vector3(l.x, BLOCK_Y, l.z + REST_DZ), nil, { flash = flash })
 	end
 
 	for _, b in ipairs(effects3d.world.bodies) do
