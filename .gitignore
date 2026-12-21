@@ -5,3 +5,4 @@
 /tools/node_modules
 .editor_settings
 *.mobileprovision
+*.p12

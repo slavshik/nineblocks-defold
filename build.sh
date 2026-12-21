@@ -14,7 +14,8 @@
 #
 # Env: JAVA (default: the JDK bundled with /Applications/Defold.app, else java on PATH)
 #      IOS_PROFILE  .mobileprovision (default: the only one in the project root)
-#      IOS_IDENTITY codesigning identity (default: the first "Apple Development" one)
+#      IOS_IDENTITY codesigning identity (default: the keychain identity the profile accepts)
+#      The bundle id comes from the profile's App ID unless that is a wildcard.
 #      IOS_DEVICE   device id for install (default: the first connected iPhone)
 set -euo pipefail
 
@@ -82,12 +83,31 @@ case "$cmd" in
 	ios)
 		profile="${IOS_PROFILE:-$(ls "$ROOT"/*.mobileprovision 2>/dev/null | head -1)}"
 		[[ -f "$profile" ]] || { echo "No .mobileprovision: put one in the project root or set IOS_PROFILE" >&2; exit 1; }
-		identity="${IOS_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development[^"]*\)".*/\1/p' | head -1)}"
-		[[ -n "$identity" ]] || { echo "No codesigning identity: set IOS_IDENTITY" >&2; exit 1; }
+		plist=$(mktemp); security cms -D -i "$profile" > "$plist" 2>/dev/null
+		identity="${IOS_IDENTITY:-}"
+		if [[ -z "$identity" ]]; then
+			# the first keychain identity whose certificate is in the profile
+			local_ids=$(security find-identity -v -p codesigning | awk '/^ *[0-9]+\)/ {print $2}')
+			for i in 0 1 2 3 4 5 6 7 8 9; do
+				sha=$(/usr/libexec/PlistBuddy -c "Print :DeveloperCertificates:$i" "$plist" 2>/dev/null \
+					| openssl x509 -inform der -noout -fingerprint -sha1 2>/dev/null | sed 's/.*=//; s/://g') || break
+				[[ -n "$sha" ]] || break
+				if grep -qx "$sha" <<<"$local_ids"; then identity="$sha"; break; fi
+			done
+		fi
+		[[ -n "$identity" ]] || { echo "No identity in the keychain matches $profile: import its .p12 or set IOS_IDENTITY" >&2; exit 1; }
+		app_id=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$plist")
+		rm -f "$plist"
+		settings=()
+		if [[ "${app_id#*.}" != *"*"* ]]; then
+			ini="$ROOT/build/ios-settings.ini"; mkdir -p "$ROOT/build"
+			printf '[ios]\nbundle_identifier = %s\n' "${app_id#*.}" > "$ini"
+			settings=(--settings "$ini")
+		fi
 		variant="${1:-debug}"
 		rm -rf dist/ios
 		bob --platform arm64-ios --architectures arm64-ios --variant "$variant" \
-			--identity "$identity" --mobileprovisioning "$profile" \
+			--identity "$identity" --mobileprovisioning "$profile" ${settings[@]+"${settings[@]}"} \
 			--bundle-output dist/ios clean resolve build bundle
 		app=$(ls -d dist/ios/*.app | head -1)
 		echo "Bundled $variant -> $app"
