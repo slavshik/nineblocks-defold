@@ -1,36 +1,21 @@
 # Nine Blocks
 
-A 9×9 block puzzle made with [Defold](https://defold.com). Drag shapes onto the board and fill rows, columns or 3×3 squares to clear them. Three power-ups help when space runs out: a single dot, a bomb and a shuffle.
+A 9×9 block puzzle built with [Defold](https://defold.com) for web, macOS, and iOS. Drag shapes onto the board to clear rows, columns, and 3×3 squares, with dot, bomb, and shuffle power-ups.
 
-Runs on the web, macOS and iOS.
+## Usage
 
-## Getting started
-
-You need macOS with Defold 1.14.2 installed in `/Applications`. The build script downloads the matching `bob.jar` on first use.
+Open `game.project` in Defold 1.14.2, or use `build.sh` (requires Defold.app or JDK 21+; fetches `bob.jar` automatically):
 
 ```sh
-./build.sh run      # build and launch the macOS app (debug)
-./build.sh html5    # bundle for the web
-./build.sh serve    # serve the web bundle on port 8000
-./build.sh ios      # signed iOS app; needs a .mobileprovision in the project root
+./build.sh run      # build and launch macOS app (debug)
+./build.sh html5    # bundle for web -> dist/html5
+./build.sh serve    # serve web bundle on port 8000
+./build.sh ios      # sign and install on iOS (needs *.mobileprovision)
+./build.sh build    # compile check
+./build.sh lint     # run luacheck
+./build.sh assets   # rebuild assets/ from source/ (node, ffmpeg, magick)
 ```
 
-You can also open `game.project` in the Defold editor.
+See [AGENTS.md](AGENTS.md) for project layout, conventions, and known issues.
 
-## Development
-
-```sh
-./build.sh build    # compile only
-./build.sh lint     # luacheck (brew install luacheck)
-./build.sh assets   # regenerate assets/ from source/ (needs node, ffmpeg, ImageMagick)
-```
-
-- `main/`: game code, with the game logic in `main/game/`
-- `source/`: original art, audio, fonts and 3D models
-- `assets/`: generated from `source/`; don't edit by hand
-
-See [AGENTS.md](AGENTS.md) for the full layout, conventions and known issues.
-
-## Credits
-
-Set in [Nunito](https://fonts.google.com/specimen/Nunito), licensed under the SIL Open Font License.
+Font: [Nunito](https://fonts.google.com/specimen/Nunito) (OFL).
