@@ -48,6 +48,7 @@ shared_state = 1
 scale_mode = fit
 show_fullscreen_button = 0
 show_made_with_defold = 0
+cssfile = /main/web/theme.css
 
 [ios]
 bundle_identifier = com.dieselpuppet.nineblocks

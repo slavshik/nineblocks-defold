@@ -1,0 +1,14 @@
+/* Page around the HTML5 canvas: the game's background colour. */
+body,
+.canvas-app-container,
+.buttons-background {
+	background: #1e2038;
+}
+
+.canvas-app-progress {
+	background-color: #2c2f50;
+}
+
+.canvas-app-progress-bar {
+	background-color: #ffffff;
+}

@@ -63,6 +63,7 @@ main/                 bootstrap collection, scripts, game objects
     draw.lua          draws a frame from the state (reads, never writes)
     demo.lua          --config=nineblocks.demo=1 plays a scripted debug sequence, saving nothing
   render/             render script: 3D board pass, then the 2D stage on top
+  web/theme.css       colours of the HTML5 page around the canvas
   proto/              pooled prototypes: sprites, slice-9 panel, labels, models
   text.font           Nunito Black, distance field
 input/                input bindings (MOUSE_BUTTON_1 -> "touch", which covers touch too)
@@ -138,4 +139,3 @@ From the Defold manual on Lua modules and common Lua style guides (lua-users, Ol
 - **Audio:** encoded with ffmpeg's built-in Vorbis encoder (stereo only, middling quality) unless `oggenc` (Homebrew `vorbis-tools`) is installed, which the asset tool then prefers.
 - **3D draw calls:** each model has its own `params` constant, so models don't batch (about 230 draw calls with a full board). Fine on current phones; switch to instancing attributes if needed.
 - **Impact sounds:** `fly.lua` reports bounces with their impulse, but there is no plastic-click sound to play yet.
-- **HTML5:** the page around the canvas is white. Give it the game's colour (`#1e2038`) with a custom template or CSS.
