@@ -6,6 +6,8 @@
 #   ./build.sh build            compile the project (fast check, no bundle)
 #   ./build.sh lint             luacheck the Lua code (rules in .luacheckrc)
 #   ./build.sh html5 [debug]    bundle for the web     -> dist/html5
+#   ./build.sh site             html5 bundle laid out for Cloudflare -> dist/site
+#   ./build.sh deploy           site, then publish it to slavshik.me/games/nineblocks-defold
 #   ./build.sh macos [debug]    bundle a macOS app      -> dist/macos
 #   ./build.sh run              bundle (debug) and launch the macOS app
 #   ./build.sh ios [release]    bundle a signed iOS app (debug) -> dist/ios, install it if a device is connected
@@ -27,6 +29,8 @@ ROOT="$PWD"
 BOB="$ROOT/.tools/bob-$DEFOLD_VERSION.jar"
 TITLE="Nine Blocks" # macOS .app name
 NAME="NineBlocks"   # html5 folder and executable name
+DEMO_PATH="games/nineblocks-defold" # web demo's path on slavshik.me; routes are in wrangler.jsonc
+WRANGLER="wrangler@4.131.2"
 
 find_java() {
 	if [[ -n "${JAVA:-}" ]]; then echo "$JAVA"; return; fi
@@ -61,6 +65,14 @@ bundle() { # platform architectures out variant
 	echo "Bundled $variant -> $3"
 }
 
+site() { # the web demo under its public path, plus a redirect from its first address
+	bundle wasm-web wasm-web dist/html5 release
+	rm -rf dist/site
+	mkdir -p "dist/site/$DEMO_PATH"
+	cp -R "dist/html5/$NAME/." "dist/site/$DEMO_PATH/"
+	printf '%s\n' "/nineblocks-defold /$DEMO_PATH/ 301" "/nineblocks-defold/* /$DEMO_PATH/:splat 301" > dist/site/_redirects
+}
+
 cmd="${1:-build}"
 shift || true
 case "$cmd" in
@@ -75,6 +87,8 @@ case "$cmd" in
 		luacheck main
 		;;
 	html5) bundle wasm-web wasm-web dist/html5 "${1:-release}" ;;
+	site) site ;;
+	deploy) site; npx --yes "$WRANGLER" deploy ;;
 	macos) bundle x86_64-macos "arm64-macos,x86_64-macos" dist/macos "${1:-release}" ;;
 	run)
 		bundle x86_64-macos "$(host_arch)" dist/macos-debug debug
@@ -119,5 +133,5 @@ case "$cmd" in
 		;;
 	serve) exec python3 -m http.server -d "dist/html5/$NAME" "${1:-8000}" ;;
 	clean) rm -rf build dist .internal ;;
-	*) sed -n '2,13p' "$0"; exit 1 ;;
+	*) sed -n '2,15p' "$0"; exit 1 ;;
 esac

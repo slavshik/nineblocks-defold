@@ -6,3 +6,4 @@
 .editor_settings
 *.mobileprovision
 *.p12
+/.wrangler

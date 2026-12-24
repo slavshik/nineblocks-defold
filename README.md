@@ -2,7 +2,7 @@
 
 A 9×9 block puzzle built with [Defold](https://defold.com) for web, macOS, and iOS. Drag shapes onto the board to clear rows, columns, and 3×3 squares, with dot, bomb, and shuffle power-ups.
 
-**[Play the web demo](https://slavshik.github.io/nineblocks-defold/)**
+**[Play the web demo](https://slavshik.me/games/nineblocks-defold/)**
 
 ## Usage
 

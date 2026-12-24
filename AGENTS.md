@@ -23,6 +23,8 @@ The game's spec is the web demo in the sibling repo:
 ./build.sh assets           # regenerate assets/ from source/ (images | audio to limit)
 ./build.sh html5            # release bundle -> dist/html5/NineBlocks
 ./build.sh serve [port]     # serve the html5 bundle (default 8000)
+./build.sh deploy           # html5 -> slavshik.me/games/nineblocks-defold (Cloudflare Worker, wrangler.jsonc;
+                            # CI does this on every push to main)
 ./build.sh macos            # universal macOS app -> dist/macos/Nine Blocks.app
 ./build.sh run [args]       # debug macOS build for this Mac, launched with its log in the terminal
 ./build.sh ios [release]    # signed iOS app -> dist/ios, installed and launched on a connected iPhone

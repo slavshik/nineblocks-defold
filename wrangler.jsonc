@@ -1,0 +1,18 @@
+{
+	// Serves the web demo at slavshik.me/games/nineblocks-defold/, the way land.io does it: an assets-only
+	// Cloudflare Worker whose routes are claimed at the edge, ahead of the GitHub Pages site on the domain.
+	"name": "nineblocks-defold",
+	"compatibility_date": "2026-09-04",
+
+	// Laid out by `./build.sh site`: request paths map onto this file tree literally.
+	"assets": {
+		"directory": "./dist/site"
+	},
+
+	// The second route only redirects the demo's first address (see `_redirects` in build.sh).
+	"routes": [
+		{ "pattern": "slavshik.me/games/nineblocks-defold*", "zone_name": "slavshik.me" },
+		{ "pattern": "slavshik.me/nineblocks-defold*", "zone_name": "slavshik.me" }
+	],
+	"workers_dev": false
+}
