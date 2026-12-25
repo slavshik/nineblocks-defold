@@ -1,4 +1,4 @@
--- Game flow (GameModel): shapes on offer, drops, scoring, bonuses, the bin and game over.
+-- Game flow (GameModel): shapes on offer, drops, scoring, bonuses, the bin, the finish-up and game over.
 
 local T = require("main.tween")
 local board = require("main.board")
@@ -8,6 +8,7 @@ local bin = require("main.game.bin")
 local drag = require("main.game.drag")
 local effects2d = require("main.game.effects2d")
 local effects3d = require("main.game.effects3d")
+local finish = require("main.game.finish")
 local highlight = require("main.game.highlight")
 local layout = require("main.game.layout")
 local overlay = require("main.game.overlay")
@@ -23,6 +24,9 @@ local M = {}
 
 local BONUS_CHANCE = 0.05
 local MOVES_PER_REMOVAL = 10
+local NO_MOVES_PAUSE = 0.35 -- after the last drop, before the tray goes away
+local TRAY_FADE = 0.5
+local END_PAUSE = 0.6 -- before the blocks left on the board fall
 local BREAK_SOUNDS = { "shape_breaks_1", "shape_breaks_2", "shape_breaks_3" }
 local COMBO_SOUNDS = { "combo_1", "combo_2", "combo_3" }
 
@@ -60,8 +64,8 @@ local function update_shapes()
 end
 
 local function check_game_over()
-	if #G.available == 0 and not G.over then
-		M.game_over()
+	if #G.available == 0 and not G.over and not G.finishing then
+		M.no_moves()
 	end
 end
 
@@ -247,20 +251,35 @@ local function show_result()
 	overlay.show("gameover")
 end
 
-function M.game_over()
+--- The blocks left on the board fall off, then the result shows.
+local function game_over()
 	G.over = true
+	T.wait(END_PAUSE, function()
+		audio.play("end_game")
+		effects3d.drop_all(show_result)
+	end)
+end
+
+--- No shape fits: the tray and the bin go away, and the finish-up starts if there is
+--- a colour group to clear.
+function M.no_moves()
+	G.finishing = true
+	S.PU.selected = nil
 	drag.cancel()
 	highlight.clear()
-	T.wait(0.35, function()
+	T.wait(NO_MOVES_PAUSE, function()
 		audio.play("no_moves_shaking")
 		for _, v in ipairs(S.tray_views) do
 			T.to(v, { alpha = 0 }, { d = 0.5 })
 		end
 		T.to(S.bin, { alpha = 0 }, { d = 0.4 })
-		T.wait(0.6, function()
-			audio.play("end_game")
-			effects3d.drop_all(show_result)
-		end)
+		if finish.find_group() then
+			T.wait(TRAY_FADE, function()
+				finish.start({ score = add_score, done = game_over })
+			end)
+		else
+			game_over()
+		end
 	end)
 end
 

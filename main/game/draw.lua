@@ -89,7 +89,7 @@ local function draw_buttons(text_alpha)
 	local PU = S.PU
 	for _, b in ipairs(S.buttons) do
 		local count = PU[b.type]
-		local a = count > 0 and 1 or 0.45
+		local a = count > 0 and not S.G.finishing and 1 or 0.45
 		local s = b.scale
 		local x = b.x + b.dx
 		R.sprite(PU.selected == b.type and "btn_bg_selected" or "btn_bg", x, b.y, { w = 84 * s, h = 84 * s, alpha = a })
@@ -145,7 +145,7 @@ local function draw_cells(fa)
 			local covered = false
 			if c then
 				local r = c.shaking and c.shake_a * math.sin((S.time - c.shake_t) * math.pi / 0.1) or c.rot
-				o.scale, o.alpha, o.grey = c.scale, fa, 0
+				o.scale, o.alpha, o.grey = c.scale, fa, c.grey
 				B3.draw("block", palette(c.color), vmath.vector3(x - 4, BLOCK_Y, y - 4 + REST_DZ), screen_rot(r), o)
 				covered = fa >= 1 and c.scale >= 1 and (r or 0) == 0
 			end
@@ -269,6 +269,17 @@ local function draw_bin()
 	R.sprite("bin_cap", bx + (-56 + rx) * s, by + (-bh + ry) * s, cap)
 end
 
+--- What to do in the finish-up, where the tray was.
+local function draw_finish_hint(text_alpha)
+	local a = S.finish.alpha * text_alpha
+	if a <= 0.003 then
+		return
+	end
+	local y = layout.TRAY_Y + layout.TRAY_H / 2
+	R.text("NO MORE MOVES", W / 2, y - 22, { size = 31, color = C.lilac, alpha = a })
+	R.text("Tap touching blocks of one color", W / 2, y + 20, { size = 23, color = C.text2, alpha = a })
+end
+
 local function draw_overlay()
 	local overlay = S.overlay
 	local a = overlay.alpha
@@ -344,6 +355,7 @@ function M.frame()
 		end
 	end
 	draw_bin()
+	draw_finish_hint(text_alpha)
 	draw_effects(text_alpha)
 	draw_overlay()
 	R.finish()

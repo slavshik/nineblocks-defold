@@ -1,12 +1,14 @@
 -- Debug sequence for checking the 3D effects without input: a drag, a line clear, a double
--- clear (combo: shatter), a bomb and game over. Started by `--config=nineblocks.demo=1`.
+-- clear (combo: shatter), a bomb, the finish-up and game over. Started by `--config=nineblocks.demo=1`.
 
 local T = require("main.tween")
 local board = require("main.board")
 local S = require("main.game.state")
 local drag = require("main.game.drag")
+local finish = require("main.game.finish")
 local flow = require("main.game.flow")
 local input = require("main.game.input")
+local layout = require("main.game.layout")
 local overlay = require("main.game.overlay")
 local tray = require("main.game.tray")
 
@@ -53,15 +55,29 @@ local function drag_a_shape()
 	end
 end
 
-local function fill_and_end()
+--- Taps colour groups until none is left.
+local function tap_groups()
+	local pos = finish.find_group()
+	if not pos then
+		return
+	end
+	local x, y = layout.cell_center(pos)
+	input.pointer_down({ x = x, y = y })
+	T.wait(0.2, function()
+		input.pointer_up({ x = x, y = y })
+		T.wait(0.4, tap_groups)
+	end)
+end
+
+local function fill_and_finish()
 	for x = 0, 8 do
 		for y = 0, 8 do
 			if not S.cells[x][y] and (x + y) % 3 ~= 0 then
-				put(x, y, (x * y) % 8)
+				put(x, y, math.floor(x / 2) + math.floor(y / 3))
 			end
 		end
 	end
-	flow.game_over()
+	flow.no_moves()
 end
 
 local STEPS = {
@@ -74,7 +90,8 @@ local STEPS = {
 	{ 6.0, function()
 		flow.proceed(S.field:bomb({ x = 2, y = 2 }))
 	end },
-	{ 8.5, fill_and_end },
+	{ 8.5, fill_and_finish },
+	{ 10.5, tap_groups },
 }
 
 function M.run()

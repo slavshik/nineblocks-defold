@@ -86,6 +86,38 @@ function M.each_bit(bits, fn)
 	end
 end
 
+-- ------------------------------------------------------------------ colour groups (finish-up)
+
+local SIDES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+
+--- Cells of one colour connected by their sides to `pos`, itself first (empty for an empty cell).
+--- `color_at(x, y)` returns the colour of a cell on the board, or nil when it is empty.
+function M.color_group(color_at, pos)
+	local color = color_at(pos.x, pos.y)
+	if color == nil then
+		return {}
+	end
+	local out, seen = { { x = pos.x, y = pos.y } }, { [key(pos.x, pos.y)] = true }
+	local i = 1
+	while out[i] do
+		local p = out[i]
+		for _, d in ipairs(SIDES) do
+			local x, y = p.x + d[1], p.y + d[2]
+			if x >= 0 and y >= 0 and x < N and y < N and not seen[key(x, y)] and color_at(x, y) == color then
+				seen[key(x, y)] = true
+				out[#out + 1] = { x = x, y = y }
+			end
+		end
+		i = i + 1
+	end
+	return out
+end
+
+--- Points for clearing a colour group: big groups are worth more per block.
+function M.group_score(size)
+	return size * size
+end
+
 -- ------------------------------------------------------------------ field
 
 local Field = {}

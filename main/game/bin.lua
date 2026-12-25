@@ -54,7 +54,7 @@ function M.refresh()
 	if bin.open then
 		return
 	end
-	local alpha = (S.G.remove_count > 0 and not S.G.over) and 1 or 0
+	local alpha = (S.G.remove_count > 0 and not S.G.over and not S.G.finishing) and 1 or 0
 	if bin.alpha ~= alpha then
 		T.to(bin, { alpha = alpha }, { d = 0.3 })
 	end

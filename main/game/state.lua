@@ -15,7 +15,7 @@ M.field = board.new_field()
 
 --- Game model: score, streaks and the shapes on offer.
 M.G = {
-	playing = false, over = false, busy = false,
+	playing = false, over = false, busy = false, finishing = false,
 	score = 0, shown_score = 0, best = store.number("best", 0), best_beaten = false,
 	matches = 0, in_row = 0, moves = 0, remove_count = 1,
 	shapes = {}, available = {},
@@ -45,6 +45,8 @@ M.buttons = {
 for _, b in ipairs(M.buttons) do
 	util.assign(b, { y = layout.PU_Y, scale = 1, badge = 1, dx = 0 })
 end
+
+M.finish = { alpha = 0, ready = false } -- the finish-up's hint, and whether it takes taps
 
 M.flyers = {} -- icons flying across the stage
 M.confetti = {}
@@ -79,15 +81,17 @@ function M.reset_round()
 	end
 	M.debris, M.popups, M.tray_views, M.shaking_cells = {}, {}, {}, {}
 	M.contour, M.bomb_mark = nil, nil
-	util.assign(M.G, { over = false, busy = false, score = 0, shown_score = 0, best_beaten = false })
+	util.assign(M.G, { over = false, busy = false, finishing = false, score = 0, shown_score = 0, best_beaten = false })
 	util.assign(M.G, { matches = 0, in_row = 0, moves = 0, remove_count = 1, shapes = {}, available = {} })
+	util.assign(M.finish, { alpha = 0, ready = false })
 	M.PU.selected = nil
 end
 
 --- A placed block's view.
 function M.new_cell(p, color)
 	return {
-		x = p.x * layout.FULL, y = p.y * layout.FULL, color = color, scale = 1, rot = 0, alpha = 1, shaking = false,
+		x = p.x * layout.FULL, y = p.y * layout.FULL, color = color,
+		scale = 1, rot = 0, alpha = 1, grey = 0, shaking = false,
 	}
 end
 

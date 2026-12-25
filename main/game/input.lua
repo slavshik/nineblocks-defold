@@ -5,6 +5,7 @@
 --   power    a selected power-up is pressed on the board (a tap uses it, a drag picks it up)
 --   bomb     a bomb is dragged over the board
 --   shape    a shape (or a dot) is dragged
+--   group    a colour group is pressed in the finish-up (a tap clears it)
 
 local T = require("main.tween")
 local board = require("main.board")
@@ -12,6 +13,7 @@ local S = require("main.game.state")
 local audio = require("main.game.audio")
 local bin = require("main.game.bin")
 local drag = require("main.game.drag")
+local finish = require("main.game.finish")
 local flow = require("main.game.flow")
 local highlight = require("main.game.highlight")
 local layout = require("main.game.layout")
@@ -78,6 +80,10 @@ function M.pointer_down(p)
 		return
 	end
 	if not G.playing or G.over or G.busy or S.drag then
+		return
+	end
+	if G.finishing then
+		finish.press(p)
 		return
 	end
 
@@ -217,6 +223,8 @@ function M.pointer_up(p)
 		end
 	elseif d.kind == "shape" then
 		release_shape(d, p)
+	elseif d.kind == "group" then
+		finish.release(d.group, p)
 	end
 end
 

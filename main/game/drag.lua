@@ -60,6 +60,8 @@ function M.cancel()
 	end
 	if drag.kind == "shape" and drag.v.state == "drag" then
 		tray.fly_back(drag.v)
+	elseif drag.kind == "group" then
+		highlight.set_shaking({})
 	end
 	S.drag = nil
 	bin.close()

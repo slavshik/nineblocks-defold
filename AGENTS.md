@@ -59,6 +59,7 @@ main/                 bootstrap collection, scripts, game objects
     drag.lua          a shape held under the finger
     effects2d.lua     score popups, bonus icons, confetti
     effects3d.lua     rigid-body clears, shatter, board shake, game-over fall
+    finish.lua        finish-up after the last move: tap colour groups to clear them
     flow.lua          game flow: drops, scoring, bonuses, new game, game over
     powerups.lua      dot, bomb and shuffle
     input.lua         pointer gestures
